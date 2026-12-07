@@ -1,12 +1,12 @@
 {
-  "versionCode": 238,
-  "versionName": "0.1.238",
-  "url": "https://github.com/naanumv/mns-public/releases/download/ngo-0.1.238/NGO-Manager-0.1.238.apk",
-  "sha256": "11B806169415522A5639432A722E5A781D76DF91588ECFD7BB5A904E16B27ECE",
-  "size": 7505090,
+  "versionCode": 240,
+  "versionName": "0.1.240",
+  "url": "https://github.com/naanumv/mns-public/releases/download/ngo-0.1.240/NGO-Manager-0.1.240.apk",
+  "sha256": "45C9E2160345A04F0E3EF1CD698F0CD4FC1FE5F6E949E4C4E12F357E295C1492",
+  "size": 7512322,
   "important": false,
-  "notes": "Teachers' attendance: totals for each teacher, each teacher sees their own, and it can be brought in from a file. Dates now show month names in Dhivehi. Many Dhivehi texts improved.",
-  "publishedAt": "2026-12-07T06:21:47Z",
+  "notes": "Bug fixes and improvements",
+  "publishedAt": "2026-12-07T07:39:25Z",
   "publishedBy": "Telegram bot",
-  "publishRun": 47763122585
+  "publishRun": 47773547302
 }
