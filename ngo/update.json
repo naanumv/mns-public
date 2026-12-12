@@ -1,12 +1,12 @@
 {
-  "versionCode": 240,
-  "versionName": "0.1.240",
-  "url": "https://github.com/naanumv/mns-public/releases/download/ngo-0.1.240/NGO-Manager-0.1.240.apk",
-  "sha256": "45C9E2160345A04F0E3EF1CD698F0CD4FC1FE5F6E949E4C4E12F357E295C1492",
-  "size": 7512322,
+  "versionCode": 243,
+  "versionName": "0.1.243",
+  "url": "https://github.com/naanumv/mns-public/releases/download/ngo-0.1.243/NGO-Manager-0.1.243.apk",
+  "sha256": "E0B1A45790225F870E5695D278A7556E3AD4EEA9F691ABE7700C408D5066D363",
+  "size": 7566947,
   "important": false,
-  "notes": "Bug fixes and improvements",
-  "publishedAt": "2026-12-07T07:39:25Z",
+  "notes": "Bug fixed and improvements",
+  "publishedAt": "2026-12-12T17:15:26Z",
   "publishedBy": "Telegram bot",
-  "publishRun": 47773547302
+  "publishRun": 49002561088
 }
