@@ -1,0 +1,41 @@
+name: Wake the NGO Manager bot (reminders and website forms)
+
+# The one schedule for NGO Manager's timed work (owner, 2026-12-07 and 2026-12-18: one central point, kept here in the
+# public repository, where GitHub schedules are free, so reminders never stop when the private repository's build
+# minutes run out). It only wakes the MNS bot (POST /ngo/tick); the bot decides what is due and does each thing once:
+# website forms' new answers, attendance not marked after a class, and once a day from 08:00 the morning's reminders
+# (meetings not recorded, class work and tasks due tomorrow, late tasks, classes behind).
+#
+# Safe in a public repository: it holds no code of the app, only this knock. The shared key NGO_DAILY_SECRET is a
+# GitHub secret here (the same value as the bot's setting on Render), never printed, and never given to runs started
+# from pull requests (this workflow has no such trigger). It has no permissions in this repository.
+#
+# Hourly, not more often: each wake keeps the bot awake about 15 minutes, and Render's free hours are shared with the
+# other bots (LAILA, MNS TTS).
+on:
+  schedule:
+    # Minute 41 of every hour (off the hour, when GitHub's schedules are busy).
+    - cron: '41 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wake the bot
+        env:
+          SECRET: ${{ secrets.NGO_DAILY_SECRET }}
+        run: |
+          if [ -z "$SECRET" ]; then echo "::warning::NGO_DAILY_SECRET is not set in this repository's secrets."; exit 0; fi
+          # The bot may be asleep: the first call wakes it (up to about a minute).
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 90 -X POST -H "X-Daily-Secret: $SECRET" https://mns-tts-bot.onrender.com/ngo/tick) || code=000
+            echo "Attempt $attempt: $code"
+            if [ "$code" = "202" ]; then exit 0; fi
+            if [ "$code" = "403" ]; then echo "::error::The bot refused: NGO_DAILY_SECRET differs from Render's."; exit 1; fi
+            sleep 20
+          done
+          echo "::error::The bot did not answer."; exit 1
