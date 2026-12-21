@@ -1,0 +1,67 @@
+name: LAILA watchdog (restart LAILA if Render stops waking it)
+
+# Why (owner, 2026-12-21): from 18 to 21 Dec LAILA was silent for three days. Telegram was sending its
+# messages to the right address, but Render's free plan answered "429 Too Many Requests" instead of
+# waking the sleeping service, so nothing reached LAILA. Only a restart (a new deploy) ended it.
+#
+# What it does, every 2 hours (the owner's choice): it asks Telegram whether LAILA has messages waiting
+# that Telegram could not deliver. Only then does it knock on LAILA once (a normal wake-up). If LAILA
+# still does not take its messages, it restarts LAILA through Render's deploy hook. When all is well it
+# does not wake LAILA at all, so it costs none of Render's free hours, and GitHub schedules are free in
+# this public repository.
+#
+# Safe in a public repository: the two keys are GitHub secrets here, never printed, and never given to
+# runs started from pull requests (this workflow has no such trigger). It has no permissions here.
+#   LAILA_BOT_TOKEN   - LAILA's Telegram key (only used to ask Telegram about waiting messages)
+#   LAILA_DEPLOY_HOOK - Render's deploy hook for "My very first telegram bot" (only restarts it)
+on:
+  schedule:
+    # Minute 23 of every second hour (off the hour, when GitHub's schedules are busy).
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check that LAILA receives its messages
+        env:
+          TOKEN: ${{ secrets.LAILA_BOT_TOKEN }}
+          HOOK: ${{ secrets.LAILA_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$HOOK" ]; then
+            echo "::warning::LAILA_BOT_TOKEN or LAILA_DEPLOY_HOOK is not set in this repository's secrets."; exit 0
+          fi
+
+          # Telegram's view: where it sends LAILA's messages, how many wait, and the last delivery error.
+          info() { curl -s -m 30 "https://api.telegram.org/bot${TOKEN}/getWebhookInfo"; }
+          field() { python3 -c "import json,sys; r=json.load(sys.stdin).get('result') or {}; print(r.get('$1') or '')"; }
+
+          first=$(info)
+          pending=$(echo "$first" | field pending_update_count)
+          error=$(echo "$first" | field last_error_message)
+          address=$(echo "$first" | field url)
+          echo "Waiting messages: ${pending:-0}. Last delivery error: ${error:-none}."
+          if [ -z "$address" ]; then echo "::error::Telegram has no address for LAILA. Start LAILA once (Manual Deploy); it sets its address itself."; exit 1; fi
+          if [ "${pending:-0}" = "0" ]; then echo "All delivered. LAILA was not woken."; exit 0; fi
+
+          # Messages wait: knock once, as Telegram does. A healthy LAILA wakes within about a minute.
+          base="${address%/webhook}"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -m 90 "$base/") || code=000
+          echo "Knock on LAILA: $code"
+          sleep 60
+
+          pending=$(info | field pending_update_count)
+          echo "Waiting messages after the knock: ${pending:-0}."
+          if [ "$code" = "200" ] && [ "${pending:-0}" = "0" ]; then echo "LAILA woke and took its messages."; exit 0; fi
+
+          # Render did not wake LAILA (or LAILA did not take its messages): restart it.
+          restart=$(curl -s -o /dev/null -w '%{http_code}' -m 30 -X POST "$HOOK") || restart=000
+          echo "Restart requested: $restart"
+          if [ "$restart" != "200" ] && [ "$restart" != "201" ] && [ "$restart" != "202" ]; then
+            echo "::error::Render refused the restart. Check the LAILA_DEPLOY_HOOK secret."; exit 1
+          fi
+          echo "::warning::LAILA was not receiving its messages, so it was restarted."
