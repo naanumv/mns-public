@@ -1,10 +1,10 @@
 {
-  "versionCode": 37,
-  "versionName": "1.0.37",
-  "url": "https://github.com/naanumv/mns-public/releases/download/sms-1.0.37/MV-SMS-1.0.37.apk",
-  "sha256": "4E5BB2DFE4E7AB7DB6585F9CE139ACD68833DC221DF6F3C36D1273310FA6E502",
-  "size": 6507993,
-  "notes": "Bug fix and improvements",
-  "publishedAt": "2026-12-26T16:03:11Z",
+  "versionCode": 44,
+  "versionName": "1.0.44",
+  "url": "https://github.com/naanumv/mns-public/releases/download/sms-1.0.44/MV-SMS-1.0.44.apk",
+  "sha256": "71AFBCA4ACD02FC4E5DB3ED384FD2E0F16361B343AB43EA0B90D7A33A00C5460",
+  "size": 6599698,
+  "notes": "Bug fixed and improvements",
+  "publishedAt": "2026-12-26T20:14:20Z",
   "publishedBy": "Telegram bot"
 }
