@@ -1,10 +1,10 @@
 {
-  "versionCode": 53,
-  "versionName": "1.0.53",
-  "url": "https://github.com/naanumv/mns-public/releases/download/sms-1.0.53/MV-SMS-1.0.53.apk",
-  "sha256": "E4716E11B6016B4FE5AA79BC4DE3E0B7A48EB4C5EA5F152815CB87F5A1A05510",
-  "size": 2864879,
-  "notes": ".",
-  "publishedAt": "2026-12-27T07:48:01Z",
+  "versionCode": 55,
+  "versionName": "1.0.55",
+  "url": "https://github.com/naanumv/mns-public/releases/download/sms-1.0.55/MV-SMS-1.0.55.apk",
+  "sha256": "80437D3267FCD93B0E65E036EBD3C16C21B927A4A505C69BFB1B9178A4412AC9",
+  "size": 2885882,
+  "notes": "Choosing chats now shows every action at once in a row at the bottom: Read, Pin, Archive, Spam and Delete, with no More menu. In a chat, chosen messages show Copy, Share, Delete and Forward at the top.",
+  "publishedAt": "2026-12-31T06:57:23Z",
   "publishedBy": "Telegram bot"
 }
